@@ -15,8 +15,19 @@ public class main {
 
     public static void main(String[] args) {
         try {
+            String url = System.getenv("NOTICENEST_DB_URL");
+            if (url != null && !url.isBlank()) {
+                try (var connection = java.sql.DriverManager.getConnection(url,
+                        System.getenv("NOTICENEST_DB_USER"), System.getenv("NOTICENEST_DB_PASSWORD"))) {
+                    new main(new MySqlTaskDao(connection)).run();
+                }
+                return;
+            }
             Path file = Path.of(System.getProperty("user.home"), ".noticenest", "tasks.properties");
             new main(new FileTaskDao(file)).run();
+        } catch (SQLException e) {
+            System.err.println("Check MySQL settings and Connector/J. SQL state: " + e.getSQLState());
+            System.exit(1);
         } catch (IOException e) {
             System.err.println("Cannot open NoticeNest: " + e.getMessage());
             System.exit(1);
