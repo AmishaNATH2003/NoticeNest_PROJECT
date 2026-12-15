@@ -2,6 +2,20 @@
 
 A Java console app for keeping track of tasks. Each task has a permanent ID, a priority, an optional deadline and a completion status.
 
+## Windows quick start with Docker Desktop
+
+Start Docker Desktop with Linux containers enabled. From the project folder in CMD, run:
+
+    start-mysql.cmd
+
+The first run downloads Java 21, Connector/J and MySQL 8.4. No local Java or MySQL installation is required. The script builds the app, waits for the database, runs a JDBC smoke test and opens the menu only if the test passes. The test rolls back its changes but can leave gaps in task IDs.
+
+Choose 5 to exit. To stop the database without deleting tasks, run:
+
+    stop-mysql.cmd
+
+Run start-mysql.cmd again to resume. Tasks live in the Docker volume noticenest_tasks. Keep the generated password file at %LOCALAPPDATA%\\NoticeNest\\mysql.env private and retain it for future runs. The database has no published host port. This setup is for a single local user and does not import file-based tasks.
+
 ## Run locally
 
 Use JDK 21. From the repository root in PowerShell or Bash:

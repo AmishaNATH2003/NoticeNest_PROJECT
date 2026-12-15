@@ -1,0 +1,30 @@
+name: noticenest
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: noticenest
+      MYSQL_USER: noticenest
+      MYSQL_PASSWORD: ${NOTICE_PASSWORD:?Run start-mysql.cmd first}
+    volumes:
+      - tasks:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u noticenest noticenest -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NOTICENEST_DB_URL: jdbc:mysql://db:3306/noticenest
+      NOTICENEST_DB_USER: noticenest
+      NOTICENEST_DB_PASSWORD: ${NOTICE_PASSWORD:?Run start-mysql.cmd first}
+    stdin_open: true
+    tty: true
+volumes:
+  tasks:
