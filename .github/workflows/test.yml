@@ -1,0 +1,38 @@
+name: Test NoticeNest
+on:
+  push:
+    branches: [check-mysql]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: notice_test
+          MYSQL_USER: tester
+          MYSQL_PASSWORD: notice_test_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: javac -encoding UTF-8 -d out src/*.java tests/*.java
+      - run: java -ea -cp out TaskTest
+      - run: mvn -B -q dependency:copy -Dartifact=com.mysql:mysql-connector-j:8.4.0 -DoutputDirectory=lib
+      - run: java -ea -cp "out:lib/*" MySqlTest
+        env:
+          NOTICENEST_DB_URL: jdbc:mysql://127.0.0.1:3306/notice_test
+          NOTICENEST_DB_USER: tester
+          NOTICENEST_DB_PASSWORD: notice_test_only
