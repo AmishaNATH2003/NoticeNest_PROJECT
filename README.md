@@ -1,70 +1,41 @@
-# NoticeNest — Smart Deadline Manager
+# NoticeNest
 
-## What is NoticeNest?
+A Java console app for keeping track of tasks. Each task has a permanent ID, a priority, an optional deadline and a completion status.
 
-NoticeNest is a task and deadline management project that I am developing using Java. The current version is a simple console-based application that allows users to record their daily goal, add tasks, and view their task list in one place.
+## Run locally
 
-The main idea behind NoticeNest is to help people organize their daily activities and keep track of the tasks they need to complete.
+Use JDK 21. From the repository root in PowerShell or Bash:
 
-## Why Am I Building NoticeNest?
+    javac -encoding UTF-8 -d out src/*.java tests/*.java
+    java -cp out main
 
-In our daily lives, we often have multiple tasks, goals, and deadlines to remember. Sometimes, it becomes difficult to keep track of everything.
+Choose **1** to add a task, **2** to list tasks, **3** to delete, **4** to complete, **5** to exit, **6** to edit or **7** to search. Use the ID printed beside a task, even when the list is sorted.
 
-NoticeNest aims to address this problem by providing a simple place to record daily goals and tasks. Instead of relying only on memory, users can write down their tasks and view them whenever needed.
+- Leave priority blank to default to Medium. Enter dates as YYYY-MM-DD.
+- During edits, Enter keeps the current value and a dash clears the deadline.
+- Search matches any part of a name, ignoring case. Filter by pending, completed or overdue and sort by ID, priority or due date. Undated tasks sort last by deadline.
+- An unfinished task is overdue starting the day after its deadline.
 
-## How Does NoticeNest Help?
+By default, changes are saved in .noticenest/tasks.properties under your home directory. Run one local session at a time. The file is plain text.
 
-- **Organizes daily goals:** Users can enter their main goal for the day.
-- **Keeps tasks in one place:** Users can add multiple tasks to a single list.
-- **Makes tasks easy to review:** The application displays tasks with numbers, making the list easier to read.
-- **Provides a simple interface:** A menu allows users to add tasks, view tasks, or exit the application.
-- **Creates a foundation for better planning:** Future versions could include deadlines, priorities, reminders, and permanent task storage.
+## Optional MySQL storage
 
-## How Does It Work?
+Create a dedicated database called noticenest and give your application account permission to create the table and read and write rows. Put the MySQL Connector/J jar in a local lib directory. Set NOTICENEST_DB_PASSWORD in your terminal environment or IDE. Keep credentials out of Git.
 
-1. The user enters their name.
-2. The application asks for today's goal.
-3. The goal is stored in a task list.
-4. The user can add additional tasks.
-5. The user can view all saved tasks in a numbered list.
-6. The user can exit the application.
+PowerShell:
 
-## Technologies Used
+    $env:NOTICENEST_DB_URL = "jdbc:mysql://localhost:3306/noticenest"
+    $env:NOTICENEST_DB_USER = "noticenest"
+    java -cp "out;lib/*" main
 
-- **Programming Language:** Java
-- **Data Structure:** ArrayList
-- **Input Handling:** Scanner
-- **Core Concepts:** Loops, switch statements, variables, strings, and conditional statements.
+Use a colon instead of a semicolon in the classpath on Linux or macOS. The app creates notice_tasks on first use. All sessions using that table share one task list. If the connection fails, the app exits. Unset NOTICENEST_DB_URL to return to file storage. The two stores are independent.
 
-## Current Project Status
+## Tests
 
-NoticeNest is currently in its initial development stage as a Java console application.
+    java -ea -cp out TaskTest
 
-The current version supports adding tasks, viewing tasks, and storing today's goal during the program's execution. Tasks are stored in memory and are lost when the program closes.
+This uses a temporary file and tests edits, completion, sorting, search, deadlines and recovery across restarts. For the JDBC test, point the environment variables at a separate MySQL test database and run:
 
-Features such as deleting tasks, tracking deadlines, reminders, and permanent storage have not been implemented yet.
+    java -ea -cp "out;lib/*" MySqlTest
 
-## Future Plans
-
-As I continue developing NoticeNest, I plan to explore improvements such as:
-
-- Deleting tasks from the list.
-- Adding due dates and priority levels.
-- Improving input validation.
-- Saving tasks permanently so they remain available after restarting the application.
-- Developing a more user-friendly interface.
-- Exploring AI-assisted features to make task and deadline management smarter.
-
-These are future goals, and I plan to introduce them gradually as the project develops.
-
-## What I Am Learning Through This Project
-
-NoticeNest is not only a project for organizing tasks; it is also part of my journey to improve my programming skills.
-
-By building it step by step, I am practicing Java fundamentals, understanding how data structures work, solving problems, and learning how to turn an idea into a working application.
-
-## My Vision
-
-My vision is to gradually grow NoticeNest from a simple Java console application into a more complete smart deadline manager that helps people organize their goals, manage tasks, and stay aware of upcoming deadlines.
-
-I am building this project one feature at a time, focusing on understanding the code and improving the application as I learn.
+The JDBC test creates the table if needed and rolls back its row changes.

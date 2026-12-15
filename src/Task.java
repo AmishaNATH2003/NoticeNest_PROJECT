@@ -1,35 +1,22 @@
-public class Task {
-   private String name ;
-   private String priority;
-   private boolean completed;
+import java.time.LocalDate;
+import java.util.Objects;
 
-   //constructor
-   public Task(String name, String priority){
-    this.name = name;
-    this.priority = priority;
-    this.completed = false;
-   }
-   
-   public String getInformation(){
-      String status;
-      if(completed) status = "COMPLETED";
-      else status = "PENDING";
-      return name + " [" + priority + "]" + " [" + status + "]";
-   }
-   
-   public String getName(){
-      return name;
-   }
+public record Task(long id, String name, Priority priority, LocalDate due, boolean completed) {
+    public enum Priority { HIGH, MEDIUM, LOW }
 
-   public String getPriority(){
-      return priority;
-   }
+    public Task {
+        name = name.strip();
+        if (name.isEmpty() || name.length() > 200) {
+            throw new IllegalArgumentException("Use a task name between 1 and 200 characters.");
+        }
+        Objects.requireNonNull(priority);
+    }
 
-   public boolean isCompleted(){
-      return completed;
-   }
+    public boolean overdue(LocalDate today) {
+        return !completed && due != null && due.isBefore(today);
+    }
 
-   
-
-
+    public Task complete() {
+        return new Task(id, name, priority, due, true);
+    }
 }
