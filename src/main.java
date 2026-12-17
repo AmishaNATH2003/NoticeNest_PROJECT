@@ -42,7 +42,7 @@ public class main {
     private long id() {
         return Long.parseLong(ask("Task ID"));
     }
-
+    
     private void run() {
         System.out.println("NoticeNest");
         while (true) {
